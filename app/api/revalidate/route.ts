@@ -7,6 +7,7 @@ export async function POST(req: Request) {
   if (!secret || req.headers.get('x-revalidate-secret') !== secret) return NextResponse.json({ ok: false }, { status: 401 });
   const body = (await req.json().catch(() => ({}))) as { record?: { slug?: string }; old_record?: { slug?: string } };
   revalidateTag('posts');
+  revalidateTag('locations');
   for (const slug of [body.record?.slug, body.old_record?.slug]) if (slug) revalidateTag(`post:${slug}`);
   revalidatePath('/');
   revalidatePath('/blog');

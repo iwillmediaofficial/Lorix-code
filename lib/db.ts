@@ -24,11 +24,11 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise
 }
 
 /** Cached read of a REST resource, tagged so the revalidate webhook can refresh it. */
-export async function select<T>(path: string, tags: string[]): Promise<T> {
+export async function select<T>(path: string, tags: string[], revalidate = 86400): Promise<T> {
   if (!url || !key) throw new Error('Supabase is not configured');
   const res = await fetch(`${url}/rest/v1/${path}`, {
     headers: { apikey: key, authorization: `Bearer ${key}` },
-    next: { tags, revalidate: 86400 },
+    next: { tags, revalidate },
   });
   if (!res.ok) throw new Error(`Supabase ${res.status}`);
   return res.json() as Promise<T>;
