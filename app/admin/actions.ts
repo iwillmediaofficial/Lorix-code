@@ -177,7 +177,7 @@ const locationSchema = z.object({
   id: z.string().uuid().optional().or(z.literal('').transform(() => undefined)),
   city: z.string().trim().min(2, 'Enter the city').max(60),
   state: optField(60),
-  kind: z.enum(['head_office', 'factory', 'branch']),
+  kind: z.enum(['head_office', 'regional_office', 'factory', 'branch']),
   address: optField(300),
   phone: optField(20).refine((v) => !v || /^\+?[0-9 ()-]{6,20}$/.test(v), 'Use digits, spaces and an optional +'),
   email: optField(200).refine((v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Enter a valid email'),

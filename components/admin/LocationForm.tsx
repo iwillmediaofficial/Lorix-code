@@ -5,7 +5,7 @@ import { saveLocation, deleteLocation, type LocationState } from '@/app/admin/ac
 import { DeleteButton } from './DeleteButton';
 
 export type EditableLocation = {
-  id: string; city: string; state: string | null; kind: 'head_office' | 'factory' | 'branch';
+  id: string; city: string; state: string | null; kind: 'head_office' | 'regional_office' | 'factory' | 'branch';
   address: string | null; phone: string | null; email: string | null; map_url: string | null;
   lat: number; lng: number; sort_order: number; active: boolean; featured: boolean;
 };
@@ -40,6 +40,7 @@ export function LocationForm({ loc, isAdmin }: { loc?: EditableLocation; isAdmin
         <Field name="kind" label="Type" error={fe.kind}>
           <select id="kind" name="kind" defaultValue={loc?.kind ?? 'branch'} className="field">
             <option value="head_office">Head office</option>
+            <option value="regional_office">Regional office</option>
             <option value="factory">Factory</option>
             <option value="branch">Branch</option>
           </select>

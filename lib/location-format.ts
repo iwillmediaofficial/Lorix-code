@@ -1,4 +1,4 @@
-export const kindLabel = { head_office: 'Head office', factory: 'Factory', branch: 'Branch' } as const;
+export const kindLabel = { head_office: 'Head office', regional_office: 'Regional office', factory: 'Factory', branch: 'Branch' } as const;
 
 export function directionsUrl(l: { map_url: string | null; address: string | null; city: string; state: string | null; lat: number; lng: number }) {
   if (l.map_url) return l.map_url;

@@ -81,12 +81,12 @@ export default async function AboutPage() {
       <section className="bg-mist-50 py-20 lg:py-28">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <SectionHead eyebrow="Where we are" title="Rooted in South India, present across the country." intro="Headquartered in Kochi, with a regional office and manufacturing in Coimbatore, and a growing network of branches across India's major energy markets." />
+            <SectionHead eyebrow="Where we are" title="Rooted in South India, present across the country." intro="Headquartered in Kochi, with a regional office in Coimbatore and a growing network of branches across India's major energy markets." />
             <div className="mt-10 grid grid-cols-3 gap-4" data-reveal>
               {[
                 { n: locations.length, t: 'Cities' },
                 { n: locations.filter((l) => l.kind === 'branch').length, t: 'Branches' },
-                { n: 1, t: 'Factory' },
+                { n: locations.filter((l) => l.kind !== 'branch').length, t: 'Offices' },
               ].map((s) => (
                 <div key={s.t} className="card p-5 text-center">
                   <p className="gradient-text text-4xl font-extrabold" data-count={s.n}>{s.n}</p>

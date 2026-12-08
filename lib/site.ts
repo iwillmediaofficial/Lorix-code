@@ -25,11 +25,10 @@ export const site = {
     label: 'Regional office',
     lines: ['35/9, Desabandhu Street, Ram Nagar', 'Coimbatore 641009', 'Tamil Nadu, India'],
   },
-  factory: { label: 'Manufacturing factory', lines: ['Periyanaickenpalayam, Coimbatore', 'Tamil Nadu, India'] },
 } as const;
 
 /** Every company address, in the order the site lists them. */
-export const addresses = [site.office, site.registered, site.regional, site.factory];
+export const addresses = [site.office, site.registered, site.regional];
 
 export const nav = [
   { href: '/about', label: 'About' },

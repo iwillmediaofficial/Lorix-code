@@ -41,7 +41,7 @@ export function LocationsExplorer({ locations }: { locations: Location[] }) {
         <IndiaMap pins={locations} active={lit} onActive={setHover} onPick={pick} className="mx-auto max-w-xl" />
         <ul className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70" aria-label="Map legend">
           <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-blue-500 ring-2 ring-white/30" />Head office</li>
-          <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-cyan-400 ring-2 ring-white/30" />Factory</li>
+          <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-cyan-400 ring-2 ring-white/30" />Regional office</li>
           <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-green-400 ring-2 ring-white/30" />Branch</li>
         </ul>
       </div>
@@ -109,7 +109,7 @@ export function LocationsExplorer({ locations }: { locations: Location[] }) {
 }
 
 function LocationCard({ l, on, onActive }: { l: Location; on: boolean; onActive: (id: string) => void }) {
-  const dot = l.kind === 'head_office' ? 'bg-blue-500' : l.kind === 'factory' ? 'bg-cyan-400' : 'bg-green-400';
+  const dot = l.kind === 'head_office' ? 'bg-blue-500' : l.kind === 'regional_office' || l.kind === 'factory' ? 'bg-cyan-400' : 'bg-green-400';
   return (
     <li
       data-id={l.id}

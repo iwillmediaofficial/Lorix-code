@@ -115,7 +115,7 @@ export function IndiaMap({
         const [x, y] = project(p.lat, p.lng);
         const on = active === p.id;
         const major = p.kind !== 'branch';
-        const color = p.kind === 'head_office' ? '#0076fe' : p.kind === 'factory' ? '#01bec4' : '#8dd818';
+        const color = p.kind === 'head_office' ? '#0076fe' : p.kind === 'regional_office' || p.kind === 'factory' ? '#01bec4' : '#8dd818';
         const left = labelLeft(p, pins);
         return (
           <g
