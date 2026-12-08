@@ -186,6 +186,7 @@ const locationSchema = z.object({
   lng: z.coerce.number({ message: 'Enter a number' }).min(68, 'Must be inside India (68 to 98)').max(98, 'Must be inside India (68 to 98)'),
   sort_order: z.coerce.number().int().min(0).max(10000).default(100),
   active: z.string().optional().transform((v) => v === 'on'),
+  featured: z.string().optional().transform((v) => v === 'on'),
 });
 
 export type LocationState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; at?: number };

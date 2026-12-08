@@ -7,7 +7,7 @@ import { DeleteButton } from './DeleteButton';
 export type EditableLocation = {
   id: string; city: string; state: string | null; kind: 'head_office' | 'factory' | 'branch';
   address: string | null; phone: string | null; email: string | null; map_url: string | null;
-  lat: number; lng: number; sort_order: number; active: boolean;
+  lat: number; lng: number; sort_order: number; active: boolean; featured: boolean;
 };
 
 function Field({ name, label, hint, error, children }: { name: string; label: string; hint?: string; error?: string; children: React.ReactNode }) {
@@ -89,6 +89,10 @@ export function LocationForm({ loc, isAdmin }: { loc?: EditableLocation; isAdmin
         <label className="flex items-center gap-3 text-sm font-semibold">
           <input type="checkbox" name="active" defaultChecked={loc?.active ?? true} className="h-5 w-5 accent-blue-500" />
           Show on the website
+        </label>
+        <label className="flex items-start gap-3 text-sm font-semibold">
+          <input type="checkbox" name="featured" defaultChecked={loc?.featured ?? false} className="mt-0.5 h-5 w-5 accent-blue-500" />
+          <span>Feature on the Contact page<span className="block font-normal text-slate-500">Up to 3 featured locations get a full card. Others show as a city name that opens its details when clicked.</span></span>
         </label>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">

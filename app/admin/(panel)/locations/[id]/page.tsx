@@ -11,7 +11,7 @@ export default async function EditLocation({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const rows = await staffJson<EditableLocation[]>(
-    `locations?select=id,city,state,kind,address,phone,email,map_url,lat,lng,sort_order,active&id=eq.${id}`,
+    `locations?select=id,city,state,kind,address,phone,email,map_url,lat,lng,sort_order,active,featured&id=eq.${id}`,
   ).catch(() => []);
   const loc = rows[0];
   if (!loc) notFound();

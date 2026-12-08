@@ -6,22 +6,22 @@ export type LocationKind = 'head_office' | 'factory' | 'branch';
 export type Location = {
   id: string; city: string; state: string | null; kind: LocationKind;
   address: string | null; phone: string | null; email: string | null; map_url: string | null;
-  lat: number; lng: number;
+  lat: number; lng: number; featured: boolean;
 };
 
-const COLS = 'id,city,state,kind,address,phone,email,map_url,lat,lng';
+const COLS = 'id,city,state,kind,address,phone,email,map_url,lat,lng,featured';
 
 /** Used when the database is unreachable, so the map never renders empty. */
 const fallback: Location[] = [
-  { id: 'kochi', city: 'Kochi', state: 'Kerala', kind: 'head_office', address: site.office.lines.join(', '), phone: site.phone, email: site.email, map_url: null, lat: 10.0553, lng: 76.3217 },
-  { id: 'coimbatore', city: 'Coimbatore', state: 'Tamil Nadu', kind: 'factory', address: site.factory.lines.join(', '), phone: site.phone, email: site.email, map_url: null, lat: 11.154, lng: 76.9495 },
+  { id: 'kochi', city: 'Kochi', state: 'Kerala', kind: 'head_office', address: site.office.lines.join(', '), phone: site.phone, email: site.email, map_url: null, lat: 10.0553, lng: 76.3217, featured: true },
+  { id: 'coimbatore', city: 'Coimbatore', state: 'Tamil Nadu', kind: 'factory', address: site.factory.lines.join(', '), phone: site.phone, email: site.email, map_url: null, lat: 11.154, lng: 76.9495, featured: true },
   ...([
     ['Mangalore', 'Karnataka', 12.9141, 74.856], ['Hyderabad', 'Telangana', 17.385, 78.4867], ['Visakhapatnam', 'Andhra Pradesh', 17.6868, 83.2185],
     ['Surat', 'Gujarat', 21.1702, 72.8311], ['Nagpur', 'Maharashtra', 21.1458, 79.0882], ['Ludhiana', 'Punjab', 30.901, 75.8573],
     ['Lucknow', 'Uttar Pradesh', 26.8467, 80.9462], ['Jammu', 'Jammu and Kashmir', 32.7266, 74.857], ['Jaipur', 'Rajasthan', 26.9124, 75.7873],
     ['Guwahati', 'Assam', 26.1445, 91.7362],
   ] as const).map(([city, state, lat, lng]) => ({
-    id: city.toLowerCase(), city, state, kind: 'branch' as const, address: null, phone: null, email: null, map_url: null, lat, lng,
+    id: city.toLowerCase(), city, state, kind: 'branch' as const, address: null, phone: null, email: null, map_url: null, lat, lng, featured: city === 'Hyderabad',
   })),
 ];
 

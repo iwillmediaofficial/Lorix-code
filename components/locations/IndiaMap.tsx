@@ -27,9 +27,9 @@ const labelLeft = (p: MapPin, all: MapPin[]) => {
  * and the pin matching `active` lights up. Animation is skipped with prefers-reduced-motion.
  */
 export function IndiaMap({
-  pins, active, onActive, theme = 'dark', labels = true, className = '',
+  pins, active, onActive, onPick, theme = 'dark', labels = true, className = '',
 }: {
-  pins: MapPin[]; active?: string | null; onActive?: (id: string | null) => void; theme?: 'dark' | 'light'; labels?: boolean; className?: string;
+  pins: MapPin[]; active?: string | null; onActive?: (id: string | null) => void; onPick?: (id: string) => void; theme?: 'dark' | 'light'; labels?: boolean; className?: string;
 }) {
   const ref = useRef<SVGSVGElement>(null);
   const hub = pins.find((p) => p.kind === 'head_office') ?? pins[0];
@@ -123,7 +123,7 @@ export function IndiaMap({
             transform={`translate(${x} ${y})`}
             className="cursor-pointer"
             onMouseEnter={() => onActive?.(p.id)}
-            onClick={() => onActive?.(p.id)}
+            onClick={() => (onPick ? onPick(p.id) : onActive?.(p.id))}
           >
             <g data-pin>
               <circle r="14" fill="transparent" />
