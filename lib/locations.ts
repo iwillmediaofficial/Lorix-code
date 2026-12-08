@@ -28,7 +28,8 @@ const fallback: Location[] = [
 export async function getLocations(): Promise<Location[]> {
   if (!dbConfigured) return fallback;
   try {
-    const rows = await select<Location[]>(`locations?select=${COLS}&active=is.true&order=sort_order.asc,city.asc`, ['locations']);
+    // Re-read every 5 minutes, so edits made straight in the database (not via /admin) still show up soon.
+    const rows = await select<Location[]>(`locations?select=${COLS}&active=eq.true&order=sort_order.asc,city.asc`, ['locations'], 300);
     return rows.length ? rows.map((r) => ({ ...r, lat: Number(r.lat), lng: Number(r.lng) })) : fallback;
   } catch (e) {
     console.error('getLocations failed', e);
