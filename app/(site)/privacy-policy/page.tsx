@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>You may ask to access, correct or erase your personal data, or raise a grievance, by writing to <a href={`mailto:${site.email}`}>{site.email}</a>. We will respond within the time limits set by applicable law.</p>
       <h2>Contact</h2>
-      <p>{site.legalName}, {site.office.lines.join(', ')}. Phone {site.phone}.</p>
+      <p>{site.legalName}, {site.registered.lines.join(', ')} (registered address). Phone {site.phone}.</p>
     </LegalPage>
   );
 }

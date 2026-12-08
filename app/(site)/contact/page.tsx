@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { EnquiryForm } from '@/components/EnquiryForm';
 import { PageHero } from '@/components/ui';
 import { IconClock, IconMail, IconPhone, IconPin, IconWhatsApp } from '@/components/icons';
-import { site, whatsappLink } from '@/lib/site';
+import { addresses, site, whatsappLink } from '@/lib/site';
 import { getLocations } from '@/lib/locations';
 import { LocationsExplorer } from '@/components/locations/LocationsExplorer';
 import { SectionHead } from '@/components/ui';
@@ -39,8 +39,12 @@ export default async function ContactPage() {
             <div className="card flex gap-4 p-6">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-mist-50 text-blue-600"><IconPin /></span>
               <address className="min-w-0 not-italic text-sm text-slate-500">
-                <span className="block font-bold text-navy-900">{site.office.label}</span>{site.office.lines.join(', ')}
-                <span className="mt-3 block font-bold text-navy-900">{site.factory.label}</span>{site.factory.lines.join(', ')}
+                <span className="block font-extrabold tracking-wide text-navy-900">{site.legalName.toUpperCase()}</span>
+                {addresses.map((a) => (
+                  <span key={a.label} className="mt-3 block">
+                    <span className="block font-bold text-navy-900">{a.label}</span>{a.lines.join(', ')}
+                  </span>
+                ))}
               </address>
             </div>
             <div className="on-dark flex items-center gap-4 rounded-2xl bg-navy-900 p-6 text-white">
