@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { site, whatsappLink } from '@/lib/site';
+import { site, whatsappLink, addresses } from '@/lib/site';
 import { products } from '@/content/products';
 import { IconLock, IconMail, IconPhone, IconPin, IconWhatsApp } from './icons';
 
@@ -51,10 +51,13 @@ export function Footer() {
           <div className="flex gap-3">
             <IconPin className="mt-1 h-5 w-5 shrink-0 text-cyan-400" />
             <address className="not-italic leading-relaxed">
-              <span className="font-semibold text-white">{site.office.label}</span><br />
-              {site.office.lines.join(', ')}
-              <br /><span className="mt-2 inline-block font-semibold text-white">{site.factory.label}</span><br />
-              {site.factory.lines.join(', ')}
+              <span className="block font-bold text-white">{site.legalName.toUpperCase()}</span>
+              {addresses.map((a) => (
+                <span key={a.label} className="mt-2 block">
+                  <span className="font-semibold text-white">{a.label}</span><br />
+                  {a.lines.join(', ')}
+                </span>
+              ))}
             </address>
           </div>
         </div>

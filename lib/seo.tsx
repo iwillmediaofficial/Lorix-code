@@ -30,8 +30,8 @@ export function organizationLd() {
         image: `${site.url}/og.jpg`,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: '21/152, Corrazone, Panadans, P.O. Kalamassery',
-          addressLocality: 'Kochi',
+          streetAddress: site.office.street,
+          addressLocality: site.office.locality,
           addressRegion: site.office.region,
           postalCode: site.office.postalCode,
           addressCountry: 'IN',
