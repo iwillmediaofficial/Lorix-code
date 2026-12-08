@@ -4,6 +4,10 @@ import { CtaBand, FeatureCard, PageHero, SectionHead } from '@/components/ui';
 import { IconBattery, IconBolt, IconGauge, IconLeaf, IconNetwork, IconShield } from '@/components/icons';
 import { JsonLd, breadcrumbLd } from '@/lib/seo';
 import { site } from '@/lib/site';
+import Link from 'next/link';
+import { Chevron } from '@/components/icons';
+import { getLocations } from '@/lib/locations';
+import { PresenceCompact } from '@/components/locations/PresenceCompact';
 
 export const metadata: Metadata = {
   title: 'About LORIX Energy | Indian Energy Storage Brand',
@@ -19,7 +23,8 @@ const mission = [
   { t: 'Support a sustainable future', d: 'Help accelerate the adoption of solar energy and smarter energy management.' },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const locations = await getLocations();
   return (
     <>
       <PageHero eyebrow="About LORIX Energy" title="Powering a Smarter Energy Future" intro="An Indian battery energy storage brand built around a simple vision: making reliable, intelligent energy storage accessible to homes and businesses across India." />
@@ -76,8 +81,20 @@ export default function AboutPage() {
       <section className="bg-mist-50 py-20 lg:py-28">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <SectionHead eyebrow="Where we are" title="Rooted in South India, building for the whole country." />
-            <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            <SectionHead eyebrow="Where we are" title="Rooted in South India, present across the country." intro="Headquartered in Kochi with manufacturing in Coimbatore, and a growing network of branches across India's major energy markets." />
+            <div className="mt-10 grid grid-cols-3 gap-4" data-reveal>
+              {[
+                { n: locations.length, t: 'Cities' },
+                { n: locations.filter((l) => l.kind === 'branch').length, t: 'Branches' },
+                { n: 1, t: 'Factory' },
+              ].map((s) => (
+                <div key={s.t} className="card p-5 text-center">
+                  <p className="gradient-text text-4xl font-extrabold" data-count={s.n}>{s.n}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-500">{s.t}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div className="card p-6" data-reveal>
                 <p className="eyebrow text-blue-600">{site.office.label}</p>
                 <p className="mt-3 font-semibold">{site.office.lines.map((l) => <span key={l} className="block">{l}</span>)}</p>
@@ -87,13 +104,11 @@ export default function AboutPage() {
                 <p className="mt-3 font-semibold">{site.factory.lines.map((l) => <span key={l} className="block">{l}</span>)}</p>
               </div>
             </div>
+            <Link href="/contact#locations" className="btn btn-outline mt-8 text-navy-900" data-reveal>See all locations <Chevron /></Link>
           </div>
-          <svg viewBox="0 0 400 420" className="mx-auto w-full max-w-md" role="img" aria-label="Map of South India showing the Kochi office and Coimbatore factory" data-reveal>
-            <path d="M120 20 L230 10 L300 60 L330 140 L300 210 L260 260 L230 330 L200 400 L170 360 L150 290 L120 230 L100 160 L95 90 Z" fill="#e9eef8" stroke="#a5b7f3" strokeWidth="2" />
-            <path d="M150 300 L190 290" stroke="#a5b7f3" strokeDasharray="4 6" strokeWidth="2" />
-            <g transform="translate(160 330)"><circle r="16" fill="#01bec4" opacity=".25"><animate attributeName="r" values="8;22;8" dur="2.4s" repeatCount="indefinite" /></circle><circle r="7" fill="#0076fe" /><text x="-14" y="5" textAnchor="end" fontSize="14" fontWeight="700" fill="#08153f">Kochi</text></g>
-            <g transform="translate(205 290)"><circle r="16" fill="#8dd818" opacity=".25"><animate attributeName="r" values="8;22;8" dur="2.4s" begin=".8s" repeatCount="indefinite" /></circle><circle r="7" fill="#3f6f0a" /><text x="14" y="5" fontSize="14" fontWeight="700" fill="#08153f">Coimbatore</text></g>
-          </svg>
+          <div data-reveal>
+            <PresenceCompact pins={locations.map(({ id, city, kind, lat, lng }) => ({ id, city, kind, lat, lng }))} />
+          </div>
         </div>
       </section>
 

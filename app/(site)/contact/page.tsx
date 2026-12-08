@@ -4,6 +4,9 @@ import { EnquiryForm } from '@/components/EnquiryForm';
 import { PageHero } from '@/components/ui';
 import { IconClock, IconMail, IconPhone, IconPin, IconWhatsApp } from '@/components/icons';
 import { site, whatsappLink } from '@/lib/site';
+import { getLocations } from '@/lib/locations';
+import { LocationsExplorer } from '@/components/locations/LocationsExplorer';
+import { SectionHead } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Contact LORIX Energy | Enquiries & Partnerships',
@@ -11,7 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/contact' },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const locations = await getLocations();
   return (
     <>
       <PageHero eyebrow="Get in touch" title="Let's Connect. Let's Power the Future." intro="Whether you are a homeowner exploring energy storage, a solar installer looking for reliable products, or a distributor interested in growing with LORIX Energy, we would love to hear from you." />
@@ -50,6 +54,22 @@ export default function ContactPage() {
             <Suspense fallback={<div className="card h-[40rem] animate-pulse bg-mist-50" />}>
               <EnquiryForm />
             </Suspense>
+          </div>
+        </div>
+      </section>
+
+      <section id="locations" className="on-dark relative scroll-mt-20 overflow-hidden bg-navy-900 py-20 text-white lg:py-28">
+        <div className="pattern-x absolute inset-0" aria-hidden="true" />
+        <div className="absolute -left-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/15 blur-[120px]" aria-hidden="true" />
+        <div className="container-x relative">
+          <SectionHead
+            dark
+            eyebrow="Pan-India presence"
+            title={<>Present in <span className="gradient-text">{locations.length} cities</span> across India.</>}
+            intro="Strategically connected across India's major business and energy markets. Find the LORIX Energy office nearest to you."
+          />
+          <div className="mt-12 lg:mt-16">
+            <LocationsExplorer locations={locations} />
           </div>
         </div>
       </section>

@@ -4,11 +4,12 @@ import { HomeHero } from '@/components/home/HomeHero';
 import { EnergyFlow } from '@/components/EnergyFlow';
 import { Picture } from '@/components/Picture';
 import { CtaBand, FeatureCard, SectionHead } from '@/components/ui';
-import { Chevron, IconBattery, IconBolt, IconClock, IconGauge, IconHeadset, IconLock, IconNetwork, IconShield, IconWhatsApp } from '@/components/icons';
+import { Chevron, IconBattery, IconBolt, IconClock, IconGauge, IconHeadset, IconLock, IconNetwork, IconPin, IconShield, IconWhatsApp } from '@/components/icons';
 import { products } from '@/content/products';
 import { getPosts, formatDate } from '@/lib/blog';
 import { whatsappLink } from '@/lib/site';
 import { Render } from '@/components/Render';
+import { getLocations } from '@/lib/locations';
 
 export const metadata: Metadata = {
   title: { absolute: 'LORIX Energy | Solar Hybrid Inverters & LFP Batteries India' },
@@ -22,7 +23,7 @@ const productVisual = {
 } as const;
 
 export default async function HomePage() {
-  const posts = await getPosts(3);
+  const [posts, locations] = await Promise.all([getPosts(3), getLocations()]);
   return (
     <>
       <HomeHero />
@@ -172,6 +173,20 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Pan-India presence strip */}
+      <section className="pb-4" aria-label="Our locations">
+        <div className="container-x">
+          <Link href="/contact#locations" className="group card flex flex-col gap-5 p-6 transition-shadow hover:shadow-[0_24px_60px_-30px_rgb(8_21_63/0.35)] sm:flex-row sm:items-center sm:p-7" data-reveal>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-navy-900 text-green-400"><IconPin className="h-7 w-7" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xl font-extrabold text-navy-900">Present in <span className="gradient-text">{locations.length} cities</span> across India</span>
+              <span className="mt-1 block truncate text-sm text-slate-500">{locations.map((l) => l.city).join(' · ')}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2 font-bold text-blue-600">Find an office <Chevron /></span>
+          </Link>
+        </div>
+      </section>
 
       <CtaBand />
     </>

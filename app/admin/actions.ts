@@ -168,3 +168,86 @@ export async function previewMarkdown(md: string) {
   await requireStaff();
   return renderMarkdown(String(md).slice(0, 100_000));
 }
+
+/* ---------- Office locations ---------- */
+
+const optField = (max: number) => z.string().trim().max(max).transform((v) => v || null);
+
+const locationSchema = z.object({
+  id: z.string().uuid().optional().or(z.literal('').transform(() => undefined)),
+  city: z.string().trim().min(2, 'Enter the city').max(60),
+  state: optField(60),
+  kind: z.enum(['head_office', 'factory', 'branch']),
+  address: optField(300),
+  phone: optField(20).refine((v) => !v || /^\+?[0-9 ()-]{6,20}$/.test(v), 'Use digits, spaces and an optional +'),
+  email: optField(200).refine((v) => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Enter a valid email'),
+  map_url: optField(500).refine((v) => !v || v.startsWith('https://'), 'Paste a full https:// link'),
+  lat: z.coerce.number({ message: 'Enter a number' }).min(6, 'Must be inside India (6 to 37.5)').max(37.5, 'Must be inside India (6 to 37.5)'),
+  lng: z.coerce.number({ message: 'Enter a number' }).min(68, 'Must be inside India (68 to 98)').max(98, 'Must be inside India (68 to 98)'),
+  sort_order: z.coerce.number().int().min(0).max(10000).default(100),
+  active: z.string().optional().transform((v) => v === 'on'),
+  featured: z.string().optional().transform((v) => v === 'on'),
+});
+
+export type LocationState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; at?: number };
+
+function refreshLocations() {
+  revalidateTag('locations');
+  revalidatePath('/');
+  revalidatePath('/about');
+  revalidatePath('/contact');
+  revalidatePath('/admin/locations');
+}
+
+export async function saveLocation(_prev: LocationState, form: FormData): Promise<LocationState> {
+  await requireStaff();
+  const parsed = locationSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { error: 'Please fix the highlighted fields.', fieldErrors };
+  }
+  const { id, ...row } = parsed.data;
+  try {
+    if (id) await staffJson(`locations?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(row) });
+    else await staffJson('locations', { method: 'POST', body: JSON.stringify(row) });
+  } catch (e) {
+    console.error('saveLocation failed', e);
+    return { error: 'Could not save the location. Please try again.' };
+  }
+  refreshLocations();
+  if (!id) redirect('/admin/locations?saved=1');
+  return { ok: true, at: Date.now() };
+}
+
+export async function toggleLocation(id: string, active: boolean) {
+  await requireStaff();
+  const p = z.string().uuid().safeParse(id);
+  if (!p.success) return;
+  await staffJson(`locations?id=eq.${p.data}`, { method: 'PATCH', body: JSON.stringify({ active: Boolean(active) }) });
+  refreshLocations();
+}
+
+/** Swap a location with its neighbour in the list (by sort_order). */
+export async function moveLocation(id: string, dir: 'up' | 'down') {
+  await requireStaff();
+  if (!z.string().uuid().safeParse(id).success) return;
+  const rows = await staffJson<{ id: string; sort_order: number }[]>('locations?select=id,sort_order&order=sort_order.asc,city.asc');
+  const i = rows.findIndex((r) => r.id === id);
+  const j = dir === 'up' ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= rows.length) return;
+  // Renumber in steps of 10 so the order stays clean after many moves.
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  await Promise.all(
+    rows.map((r, k) => ((k + 1) * 10 === r.sort_order ? null : staffJson(`locations?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ sort_order: (k + 1) * 10 }) }))),
+  );
+  refreshLocations();
+}
+
+export async function deleteLocation(form: FormData) {
+  await requireStaff('admin');
+  const id = z.string().uuid().parse(form.get('id'));
+  await staffJson(`locations?id=eq.${id}`, { method: 'DELETE' });
+  refreshLocations();
+  redirect('/admin/locations');
+}
