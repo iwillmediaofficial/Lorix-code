@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 export type ImageGuideSpec = {
   /** Short heading, e.g. "Cover image". */
@@ -43,8 +43,21 @@ export function ImageGuide({ spec, align = 'left' }: { spec: ImageGuideSpec; ali
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const [shift, setShift] = useState(0);
   const id = useId();
   const show = open || pinned;
+
+  // Keep the box on screen: nudge it left or right if it would run past the edge of the window.
+  useLayoutEffect(() => {
+    if (!show) { setShift(0); return; }
+    const el = tipRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const edge = 16;
+    const vw = document.documentElement.clientWidth;
+    setShift(r.right > vw - edge ? vw - edge - r.right : r.left < edge ? edge - r.left : 0);
+  }, [show]);
 
   useEffect(() => {
     if (!show) return;
@@ -80,6 +93,8 @@ export function ImageGuide({ spec, align = 'left' }: { spec: ImageGuideSpec; ali
       </button>
       <span
         id={id}
+        ref={tipRef}
+        style={shift ? { marginLeft: shift } : undefined}
         role="tooltip"
         hidden={!show}
         className={`absolute top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-white p-4 text-left text-xs font-normal normal-case leading-relaxed text-navy-900 shadow-xl ${align === 'right' ? 'right-0' : align === 'center' ? 'left-1/2 -translate-x-1/2' : 'left-0'}`}

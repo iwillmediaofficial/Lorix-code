@@ -95,6 +95,7 @@ export function LocationForm({ loc, isAdmin }: { loc?: EditableLocation; isAdmin
           <input type="checkbox" name="featured" defaultChecked={loc?.featured ?? false} className="mt-0.5 h-5 w-5 accent-blue-500" />
           <span>Feature on the Contact page<span className="block font-normal text-slate-500">Up to 3 featured locations get a full card. Others show as a city name that opens its details when clicked.</span></span>
         </label>
+        {fe.featured && <p role="alert" className="-mt-2 pl-8 text-xs font-semibold text-red-700">{fe.featured}</p>}
 
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
           <button disabled={pending} className="btn btn-primary disabled:opacity-60">{pending ? 'Saving…' : loc ? 'Save changes' : 'Add location'}</button>
