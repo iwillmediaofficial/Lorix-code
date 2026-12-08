@@ -111,8 +111,13 @@
 
 /* Content stays visible if JS is off; JS adds .js to <html> before paint and GSAP reveals. */
 html.js [data-reveal] { opacity: 0; transform: translateY(28px); }
+
+/* Locations map: soft pulse around each pin. */
+@keyframes lx-pulse { 0%, 100% { transform: scale(0.7); opacity: 0.5; } 50% { transform: scale(1.35); opacity: 0.12; } }
+.lx-pulse { transform-box: fill-box; transform-origin: center; animation: lx-pulse 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] { opacity: 1; transform: none; }
+  .lx-pulse { animation: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
