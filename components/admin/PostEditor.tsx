@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from 'reac
 import { savePost, deletePost, previewMarkdown, type PostState } from '@/app/admin/actions';
 import { uploadImage } from './upload';
 import { DeleteButton } from './DeleteButton';
+import { ImageGuide, IMAGE_GUIDES } from './ImageGuide';
 
 export type EditablePost = {
   id: string; slug: string; title: string; excerpt: string; body_md: string; cover_url: string | null; cover_alt: string | null;
@@ -173,6 +174,7 @@ export function PostEditor({ post, isAdmin, justCreated }: { post?: EditablePost
                   {uploading === 'body' ? 'Uploading…' : 'Image'}
                   <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => { onUpload(e.target.files?.[0], 'body'); e.target.value = ''; }} />
                 </label>
+                <ImageGuide spec={IMAGE_GUIDES.body} />
               </>
             )}
             <span className="ml-auto px-2 text-xs text-slate-500">{words} words · {Math.max(1, Math.round(words / 200))} min read</span>
@@ -224,7 +226,10 @@ export function PostEditor({ post, isAdmin, justCreated }: { post?: EditablePost
         </div>
 
         <div className="card space-y-3 p-5">
-          <p className="text-sm font-bold">Cover image</p>
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-bold">Cover image</p>
+            <ImageGuide spec={IMAGE_GUIDES.cover} align="center" />
+          </div>
           {cover ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={cover} alt="" className="aspect-[16/9] w-full rounded-lg bg-mist-100 object-cover" />
