@@ -8,6 +8,7 @@ import {
   AT_COOKIE, clearSession, decodeJwt, passwordLogin, requireStaff, revoke, setSession, staffJson,
 } from '@/lib/auth';
 import { renderMarkdown } from '@/lib/blog';
+import { mediaBucket, mediaKeysIn } from '@/lib/media';
 import { checkSocialUrl, isPlatform, platforms, type SocialPlatform } from '@/lib/social-platforms';
 
 /* ---------- Sign in / out ---------- */
@@ -160,9 +161,26 @@ export async function deletePost(form: FormData) {
   await requireStaff('admin');
   const id = z.string().uuid().parse(form.get('id'));
   const slug = String(form.get('slug') ?? '');
+  type ImageRefs = { cover_url: string | null; body_md: string };
+  const [post] = await staffJson<ImageRefs[]>(`posts?select=cover_url,body_md&id=eq.${id}`).catch(() => []);
   await staffJson(`posts?id=eq.${id}`, { method: 'DELETE' });
   refreshBlog(slug);
+  await deleteUnusedImages(post);
   redirect('/admin/posts');
+}
+
+/** Removes a deleted post's uploaded images from R2, keeping any that another post still uses. */
+async function deleteUnusedImages(post?: { cover_url: string | null; body_md: string }) {
+  const keys = post ? [...new Set([...mediaKeysIn(post.cover_url), ...mediaKeysIn(post.body_md)])] : [];
+  if (!keys.length) return;
+  try {
+    const others = await staffJson<{ cover_url: string | null; body_md: string }[]>('posts?select=cover_url,body_md');
+    const inUse = new Set(others.flatMap((p) => [...mediaKeysIn(p.cover_url), ...mediaKeysIn(p.body_md)]));
+    const unused = keys.filter((k) => !inUse.has(k));
+    if (unused.length) await (await mediaBucket())?.delete(unused);
+  } catch (e) {
+    console.error('deleteUnusedImages failed', e); // the post is already gone; leftover images are harmless
+  }
 }
 
 export async function previewMarkdown(md: string) {
@@ -190,6 +208,8 @@ const locationSchema = z.object({
   featured: z.string().optional().transform((v) => v === 'on'),
 });
 
+const MAX_FEATURED = 3;
+
 export type LocationState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; at?: number };
 
 function refreshLocations() {
@@ -209,6 +229,14 @@ export async function saveLocation(_prev: LocationState, form: FormData): Promis
     return { error: 'Please fix the highlighted fields.', fieldErrors };
   }
   const { id, ...row } = parsed.data;
+  if (row.featured) {
+    const featured = await staffJson<{ id: string; city: string }[]>('locations?select=id,city&featured=is.true').catch(() => []);
+    const others = featured.filter((f) => f.id !== id);
+    if (others.length >= MAX_FEATURED) {
+      const names = others.map((f) => f.city).join(', ');
+      return { error: `Only ${MAX_FEATURED} locations can be featured. Untick one of these first: ${names}.`, fieldErrors: { featured: `Already featured: ${names}` } };
+    }
+  }
   try {
     if (id) await staffJson(`locations?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(row) });
     else await staffJson('locations', { method: 'POST', body: JSON.stringify(row) });

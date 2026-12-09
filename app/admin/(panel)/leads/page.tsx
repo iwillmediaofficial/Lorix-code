@@ -32,7 +32,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageTitle title="Leads" sub={`${total} ${total === 1 ? 'enquiry' : 'enquiries'}${filters ? ' match your filters' : ''}`}>
+      <PageTitle title="Leads" sub={`${total} ${total === 1 ? 'enquiry' : 'enquiries'}${filters ? (total === 1 ? ' matches your filters' : ' match your filters') : ''}`}>
         <a href={`/admin/leads/export${exportQs}`} className="btn btn-outline">Download CSV</a>
       </PageTitle>
 

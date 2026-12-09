@@ -43,6 +43,8 @@ export async function middleware(req: NextRequest) {
   }
 
   if (isLogin) return NextResponse.next();
+  // Image uploads are fetch() calls: answer with JSON the editor can show, not a redirect to the login page.
+  if (pathname === '/admin/upload') return NextResponse.json({ error: 'Your session has ended. Sign in again in a new tab, then retry the upload.' }, { status: 401 });
   const url = req.nextUrl.clone();
   url.pathname = '/admin/login';
   url.search = pathname === '/admin' ? '' : `?next=${encodeURIComponent(pathname + search)}`;
