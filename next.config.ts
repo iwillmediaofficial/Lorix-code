@@ -4,12 +4,13 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 const csp = [
   "default-src 'self'",
-  // Next.js injects small inline bootstrap scripts; Turnstile loads from Cloudflare.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com https://static.cloudflareinsights.com`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://media.lorixenergy.com https://*.supabase.co",
-  "font-src 'self'",
-  "connect-src 'self' https://*.supabase.co https://cloudflareinsights.com",
+  // Next.js injects small inline bootstrap scripts; Turnstile loads from Cloudflare; Google Tag Manager
+  // (plus its preview mode, tagmanager.google.com) loads GA4, which reports to *.google-analytics.com.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://tagmanager.google.com`,
+  "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tagmanager.google.com https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https://media.lorixenergy.com https://*.supabase.co https://*.google-analytics.com https://*.googletagmanager.com https://ssl.gstatic.com https://www.gstatic.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "connect-src 'self' https://*.supabase.co https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   'frame-src https://challenges.cloudflare.com',
   "frame-ancestors 'none'",
   "base-uri 'self'",

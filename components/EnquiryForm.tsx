@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { submitEnquiry, type EnquiryState } from '@/app/actions/enquiry';
 import { enquiryTypes } from '@/lib/enquiry-schema';
 import { whatsappLink } from '@/lib/site';
+import { track } from '@/lib/analytics';
 import { Chevron, IconCheck, IconWhatsApp } from './icons';
 
 declare global {
@@ -57,6 +58,12 @@ export function EnquiryForm({ defaultType, defaultMessage, compact }: { defaultT
     if (!state.ok && state.message) window.turnstile?.reset();
   }, [state]);
 
+  // Tell analytics about a successful enquiry (no personal details are sent).
+  const sentType = useRef('');
+  useEffect(() => {
+    if (state.ok) track('generate_lead', { enquiry_type: sentType.current || undefined, form_location: pathname });
+  }, [state.ok, pathname]);
+
   if (state.ok) {
     return (
       <div className="card p-8 text-center sm:p-12" role="status" aria-live="polite">
@@ -81,7 +88,7 @@ export function EnquiryForm({ defaultType, defaultMessage, compact }: { defaultT
     err[name] ? <p id={`e-${name}`} className="mt-2 text-sm font-semibold text-[#c2261b]">{err[name]}</p> : null;
 
   return (
-    <form ref={formRef} action={action} noValidate className={`card ${compact ? 'p-6' : 'p-6 sm:p-10'}`}>
+    <form ref={formRef} action={action} onSubmit={(e) => { sentType.current = String(new FormData(e.currentTarget).get('type') ?? ''); }} noValidate className={`card ${compact ? 'p-6' : 'p-6 sm:p-10'}`}>
       <input type="hidden" name="sourcePage" value={pathname} />
       <div className="absolute -left-[9999px]" aria-hidden="true">
         <label>Leave this field empty<input type="text" name="lx_check" tabIndex={-1} autoComplete="one-time-code" defaultValue="" /></label>

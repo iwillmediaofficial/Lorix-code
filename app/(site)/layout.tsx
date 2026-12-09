@@ -2,6 +2,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Motion } from '@/components/Motion';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
+import { Analytics } from '@/components/analytics/Analytics';
 import { JsonLd, organizationLd } from '@/lib/seo';
 import { getSocialLinks } from '@/lib/social';
 import { sameAsUrls } from '@/lib/social-platforms';
@@ -18,6 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer social={social} />
       <WhatsAppButton />
       <Motion />
+      <Analytics />
       <JsonLd data={organizationLd(sameAsUrls(social))} />
     </>
   );
