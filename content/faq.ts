@@ -1,14 +1,14 @@
 /**
- * Buyer FAQ for /faq. Answers use only facts published on the product pages
- * (content/products.ts) and the company details in lib/site.ts. Scheme and
- * tariff answers stay general because the rules change: confirm before editing.
+ * Launch set of the buyer FAQ. The live /faq page reads the `faqs` table (managed in
+ * /admin/faqs, seeded with these same questions); this copy is only the fallback when
+ * the database is unreachable. Answers use only facts on the product pages.
  */
 export type FaqItem = { q: string; a: string };
 export type FaqGroup = { id: string; title: string; items: FaqItem[] };
 
 export const faqGroups: FaqGroup[] = [
   {
-    id: 'batteries',
+    id: 'lfp-batteries',
     title: 'LFP batteries',
     items: [
       {
@@ -34,7 +34,7 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
-    id: 'inverter',
+    id: 'hybrid-inverter',
     title: 'Hybrid inverter',
     items: [
       {
@@ -56,7 +56,7 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
-    id: 'sizing',
+    id: 'sizing-your-system',
     title: 'Sizing your system',
     items: [
       {
@@ -74,7 +74,7 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
-    id: 'subsidy',
+    id: 'subsidy-and-net-metering',
     title: 'Subsidy and net metering',
     items: [
       {
@@ -102,7 +102,7 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
-    id: 'warranty-service',
+    id: 'warranty-installation-and-service',
     title: 'Warranty, installation and service',
     items: [
       {
@@ -128,7 +128,7 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
-    id: 'buying',
+    id: 'buying-and-partnerships',
     title: 'Buying and partnerships',
     items: [
       {

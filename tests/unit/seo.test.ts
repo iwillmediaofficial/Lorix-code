@@ -51,3 +51,23 @@ describe('structured data', () => {
     expect(ld.itemListElement.map((i) => i.item)).toEqual(['https://lorixenergy.com', 'https://lorixenergy.com/faq']);
   });
 });
+
+describe('faq grouping', async () => {
+  const { groupFaqs, topicId } = await import('@/lib/faq-format');
+  it('keeps topic order by first question and builds anchors', () => {
+    const g = groupFaqs([
+      { topic: 'B topic', question: 'q1', answer: 'a1' },
+      { topic: 'A & more', question: 'q2', answer: 'a2' },
+      { topic: 'B topic', question: 'q3', answer: 'a3' },
+    ]);
+    expect(g.map((x) => x.title)).toEqual(['B topic', 'A & more']);
+    expect(g[0].items.map((i) => i.q)).toEqual(['q1', 'q3']);
+    expect(topicId('Warranty, installation and service')).toBe('warranty-installation-and-service');
+  });
+  it('seed migration matches the launch FAQ set', async () => {
+    const fs = await import('node:fs');
+    const sql = fs.readFileSync('supabase/migrations/20261209000008_faqs.sql', 'utf8');
+    for (const f of allFaqs) expect(sql).toContain(`'${f.q.replace(/'/g, "''")}'`);
+    expect(faqGroups.map((g) => g.id)).toEqual(faqGroups.map((g) => topicId(g.title)));
+  });
+});

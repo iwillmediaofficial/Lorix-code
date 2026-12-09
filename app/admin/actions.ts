@@ -251,3 +251,110 @@ export async function deleteLocation(form: FormData) {
   refreshLocations();
   redirect('/admin/locations');
 }
+
+/* ---------- FAQs ---------- */
+
+const faqSchema = z.object({
+  id: z.string().uuid().optional().or(z.literal('').transform(() => undefined)),
+  topic: z.string().trim().min(2, 'Enter a topic').max(60, 'Keep the topic under 60 characters'),
+  question: z.string().trim().min(5, 'Enter the question').max(200, 'Keep the question under 200 characters'),
+  // Plain text only: the answer also goes into Google's FAQ structured data.
+  answer: z.string().trim().min(10, 'Enter the answer').max(1500, 'Keep the answer under 1,500 characters').transform((v) => v.replace(/\r\n/g, '\n')),
+  active: z.string().optional().transform((v) => v === 'on'),
+});
+
+export type FaqState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; at?: number };
+
+function refreshFaqs() {
+  revalidateTag('faqs');
+  revalidatePath('/faq');
+  revalidatePath('/admin/faqs');
+}
+
+type FaqOrderRow = { id: string; topic: string; sort_order: number };
+const FAQ_ORDER = 'faqs?select=id,topic,sort_order&order=sort_order.asc,created_at.asc';
+
+/** Renumber rows in steps of 10 so the order stays clean after many moves. */
+async function renumberFaqs(rows: FaqOrderRow[]) {
+  await Promise.all(
+    rows.map((r, k) => ((k + 1) * 10 === r.sort_order ? null : staffJson(`faqs?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ sort_order: (k + 1) * 10 }) }))),
+  );
+}
+
+export async function saveFaq(_prev: FaqState, form: FormData): Promise<FaqState> {
+  await requireStaff();
+  const parsed = faqSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { error: 'Please fix the highlighted fields.', fieldErrors };
+  }
+  const { id, ...row } = parsed.data;
+  try {
+    const rows = await staffJson<FaqOrderRow[]>(FAQ_ORDER);
+    const dup = await staffJson<{ id: string }[]>(`faqs?select=id&question=eq.${encodeURIComponent(row.question)}`);
+    if (dup.some((d) => d.id !== id)) return { error: 'That question already exists.', fieldErrors: { question: 'This question is already in the list' } };
+    const current = rows.find((r) => r.id === id);
+    if (!id || (current && current.topic !== row.topic)) {
+      // New question, or one moved to another topic: put it last in its topic, or last overall for a new topic.
+      const inTopic = rows.filter((r) => r.topic === row.topic && r.id !== id);
+      const after = inTopic.length ? inTopic[inTopic.length - 1].sort_order : rows.reduce((m, r) => Math.max(m, r.sort_order), 0);
+      const payload = { ...row, sort_order: after + 5 };
+      if (id) await staffJson(`faqs?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+      else await staffJson('faqs', { method: 'POST', body: JSON.stringify(payload) });
+      await renumberFaqs(await staffJson<FaqOrderRow[]>(FAQ_ORDER));
+    } else {
+      await staffJson(`faqs?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(row) });
+    }
+  } catch (e) {
+    console.error('saveFaq failed', e);
+    return { error: 'Could not save the question. Please try again.' };
+  }
+  refreshFaqs();
+  if (!id) redirect('/admin/faqs?saved=1');
+  return { ok: true, at: Date.now() };
+}
+
+export async function toggleFaq(id: string, active: boolean) {
+  await requireStaff();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await staffJson(`faqs?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: Boolean(active) }) });
+  refreshFaqs();
+}
+
+/** Move a question up or down within its topic. */
+export async function moveFaq(id: string, dir: 'up' | 'down') {
+  await requireStaff();
+  if (!z.string().uuid().safeParse(id).success) return;
+  const rows = await staffJson<FaqOrderRow[]>(FAQ_ORDER);
+  const i = rows.findIndex((r) => r.id === id);
+  if (i < 0) return;
+  const step = dir === 'up' ? -1 : 1;
+  let j = i + step;
+  while (j >= 0 && j < rows.length && rows[j].topic !== rows[i].topic) j += step;
+  if (j < 0 || j >= rows.length) return;
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  await renumberFaqs(rows);
+  refreshFaqs();
+}
+
+/** Move a whole topic up or down on the page. */
+export async function moveFaqTopic(topic: string, dir: 'up' | 'down') {
+  await requireStaff();
+  const rows = await staffJson<FaqOrderRow[]>(FAQ_ORDER);
+  const topics = [...new Set(rows.map((r) => r.topic))];
+  const i = topics.indexOf(topic);
+  const j = dir === 'up' ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= topics.length) return;
+  [topics[i], topics[j]] = [topics[j], topics[i]];
+  await renumberFaqs(topics.flatMap((t) => rows.filter((r) => r.topic === t)));
+  refreshFaqs();
+}
+
+export async function deleteFaq(form: FormData) {
+  await requireStaff('admin');
+  const id = z.string().uuid().parse(form.get('id'));
+  await staffJson(`faqs?id=eq.${id}`, { method: 'DELETE' });
+  refreshFaqs();
+  redirect('/admin/faqs');
+}
