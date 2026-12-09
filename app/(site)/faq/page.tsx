@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CtaBand, Faq, PageHero } from '@/components/ui';
-import { faqGroups, allFaqs } from '@/content/faq';
+import { getFaqGroups } from '@/lib/faqs';
 import { JsonLd, breadcrumbLd, faqLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: '/faq' },
 };
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const faqGroups = await getFaqGroups();
+  const allFaqs = faqGroups.flatMap((g) => g.items);
   return (
     <>
       <PageHero
