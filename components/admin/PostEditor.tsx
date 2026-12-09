@@ -121,7 +121,7 @@ export function PostEditor({ post, isAdmin, justCreated }: { post?: EditablePost
       <div className="min-w-0 space-y-5">
         {(justCreated || state.ok) && !dirty && (
           <p role="status" className="rounded-lg bg-green-400/20 px-4 py-3 text-sm font-semibold text-green-700">
-            Saved.{status === 'published' ? ' The blog updates within a few seconds.' : ' It stays hidden until you publish it.'}
+            Saved.{status === 'published' ? ' The public blog shows the change within 5 minutes.' : ' It stays hidden until you publish it.'}
           </p>
         )}
         {state.error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{state.error}</p>}

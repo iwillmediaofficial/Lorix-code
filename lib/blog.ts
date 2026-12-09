@@ -13,7 +13,7 @@ const LIST = 'slug,title,excerpt,cover_url,cover_alt,tags,published_at,reading_m
 export async function getPosts(limit = 50): Promise<Omit<Post, 'body_md' | 'seo_title' | 'seo_description'>[]> {
   if (!dbConfigured) return [];
   try {
-    return await select(`posts?select=${LIST}&order=published_at.desc&limit=${limit}`, ['posts']);
+    return await select(`posts?select=${LIST}&order=published_at.desc&limit=${limit}`, ['posts'], 300);
   } catch (e) {
     console.error('getPosts failed', e);
     return [];
@@ -23,7 +23,7 @@ export async function getPosts(limit = 50): Promise<Omit<Post, 'body_md' | 'seo_
 export async function getPost(slug: string): Promise<Post | null> {
   if (!dbConfigured || !/^[a-z0-9-]+$/.test(slug)) return null;
   try {
-    const rows = await select<Post[]>(`posts?select=*&slug=eq.${slug}&limit=1`, ['posts', `post:${slug}`]);
+    const rows = await select<Post[]>(`posts?select=*&slug=eq.${slug}&limit=1`, ['posts', `post:${slug}`], 300);
     return rows[0] ?? null;
   } catch {
     return null;
