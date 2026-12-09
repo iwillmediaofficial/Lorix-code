@@ -9,7 +9,7 @@ import { JsonLd, blogPostingLd, breadcrumbLd } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 export const dynamicParams = true;
-export const revalidate = 86400;
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   const posts = await getPosts(100);
