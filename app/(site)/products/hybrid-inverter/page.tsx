@@ -7,7 +7,7 @@ import { Picture } from '@/components/Picture';
 import { CtaBand, Faq, FeatureCard, SectionHead, SpecTable } from '@/components/ui';
 import { IconBattery, IconBolt, IconGrid, IconLock, IconShield, IconSun } from '@/components/icons';
 import { hybridInverter } from '@/content/products';
-import { JsonLd, breadcrumbLd } from '@/lib/seo';
+import { JsonLd, breadcrumbLd, productLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Hybrid Solar Inverter 3, 5, 10 kW',
@@ -96,7 +96,25 @@ export default function InverterPage() {
 
       <CtaBand />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }, { name: 'Hybrid inverter', path: '/products/hybrid-inverter' }])} />
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Product', name: 'LORIX Hybrid Solar Inverter', brand: { '@type': 'Brand', name: 'LORIX Energy' }, description: metadata.description, category: 'Hybrid solar inverter' }} />
+      <JsonLd
+        data={productLd(
+          // The detailed spec table is indicative until the final datasheet, so only headline facts go in the markup.
+          { ...hybridInverter, specs: undefined },
+          {
+            name: 'LORIX Hybrid Solar Inverter',
+            description: metadata.description as string,
+            image: '/images/inverter-wall-1200.webp',
+            category: 'Hybrid solar inverter',
+            extra: [
+              { name: 'Rated power options', value: '3 kW, 5 kW, 10 kW' },
+              { name: 'Battery voltage', value: '48 V' },
+              { name: 'Output', value: '230 V AC, 50 Hz pure sine wave' },
+              { name: 'Monitoring', value: 'Wi-Fi app, data stored in India' },
+              { name: 'Installation', value: 'Wall mount' },
+            ],
+          },
+        )}
+      />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { addresses, site, whatsappLink } from '@/lib/site';
 import { getLocations } from '@/lib/locations';
 import { LocationsExplorer } from '@/components/locations/LocationsExplorer';
 import { SectionHead } from '@/components/ui';
+import { JsonLd, breadcrumbLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Contact LORIX Energy | Enquiries & Partnerships',
@@ -77,6 +78,7 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])} />
     </>
   );
 }
