@@ -19,7 +19,7 @@ function postalAddress(street: string, locality: string, region: string, postalC
 }
 
 /** Site-wide graph: the company, its two public offices and the website. Rendered once in the site layout. */
-export function organizationLd() {
+export function organizationLd(sameAs: string[] = []) {
   const offices = [
     {
       id: 'office',
@@ -50,6 +50,7 @@ export function organizationLd() {
         telephone,
         address: postalAddress('21/152, Corrazone, Panadans, P.O. Kalamassery, Kochi University', 'Ernakulam', 'Kerala', '682022'),
         areaServed: { '@type': 'Country', name: 'India' },
+        ...(sameAs.length ? { sameAs } : {}),
         knowsAbout: ['LFP battery energy storage', 'Hybrid solar inverters', 'Sodium-ion batteries', 'Residential solar storage'],
         contactPoint: [
           {

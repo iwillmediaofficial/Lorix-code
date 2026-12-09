@@ -8,6 +8,7 @@ import {
   AT_COOKIE, clearSession, decodeJwt, passwordLogin, requireStaff, revoke, setSession, staffJson,
 } from '@/lib/auth';
 import { renderMarkdown } from '@/lib/blog';
+import { checkSocialUrl, isPlatform, platforms, type SocialPlatform } from '@/lib/social-platforms';
 
 /* ---------- Sign in / out ---------- */
 
@@ -357,4 +358,90 @@ export async function deleteFaq(form: FormData) {
   await staffJson(`faqs?id=eq.${id}`, { method: 'DELETE' });
   refreshFaqs();
   redirect('/admin/faqs');
+}
+
+/* ---------- Social links ---------- */
+
+const socialSchema = z.object({
+  id: z.string().uuid().optional().or(z.literal('').transform(() => undefined)),
+  platform: z.string().refine(isPlatform, 'Pick a platform'),
+  url: z.string().trim().max(400, 'That link is too long'),
+  active: z.string().optional().transform((v) => v === 'on'),
+});
+
+export type SocialState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean; at?: number };
+
+function refreshSocial() {
+  // The footer is on every page, so refresh the whole site.
+  revalidateTag('social');
+  revalidatePath('/', 'layout');
+}
+
+type SocialOrderRow = { id: string; sort_order: number };
+const SOCIAL_ORDER = 'social_links?select=id,sort_order&order=sort_order.asc,created_at.asc';
+
+async function renumberSocial(rows: SocialOrderRow[]) {
+  await Promise.all(
+    rows.map((r, k) => ((k + 1) * 10 === r.sort_order ? null : staffJson(`social_links?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ sort_order: (k + 1) * 10 }) }))),
+  );
+}
+
+export async function saveSocialLink(_prev: SocialState, form: FormData): Promise<SocialState> {
+  await requireStaff();
+  const parsed = socialSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const fieldErrors: Record<string, string> = {};
+    for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+    return { error: 'Please fix the highlighted fields.', fieldErrors };
+  }
+  const { id, platform, active } = parsed.data;
+  let url: string | null = null;
+  if (parsed.data.url) {
+    const checked = checkSocialUrl(platform as SocialPlatform, parsed.data.url);
+    if ('error' in checked) return { error: checked.error, fieldErrors: { url: checked.error } };
+    url = checked.url;
+  }
+  try {
+    if (id) {
+      await staffJson(`social_links?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ url, active }) });
+    } else {
+      const existing = await staffJson<{ id: string }[]>(`social_links?select=id&platform=eq.${platform}`);
+      if (existing.length) return { error: `${platforms[platform as SocialPlatform].label} is already in the list. Edit it there.` };
+      const rows = await staffJson<SocialOrderRow[]>(SOCIAL_ORDER);
+      const last = rows.reduce((m, r) => Math.max(m, r.sort_order), 0);
+      await staffJson('social_links', { method: 'POST', body: JSON.stringify({ platform, url, active, sort_order: last + 10 }) });
+    }
+  } catch (e) {
+    console.error('saveSocialLink failed', e);
+    return { error: 'Could not save. Please try again.' };
+  }
+  refreshSocial();
+  return { ok: true, at: Date.now() };
+}
+
+export async function toggleSocialLink(id: string, active: boolean) {
+  await requireStaff();
+  if (!z.string().uuid().safeParse(id).success) return;
+  await staffJson(`social_links?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ active: Boolean(active) }) });
+  refreshSocial();
+}
+
+export async function moveSocialLink(id: string, dir: 'up' | 'down') {
+  await requireStaff();
+  if (!z.string().uuid().safeParse(id).success) return;
+  const rows = await staffJson<SocialOrderRow[]>(SOCIAL_ORDER);
+  const i = rows.findIndex((r) => r.id === id);
+  const j = dir === 'up' ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= rows.length) return;
+  [rows[i], rows[j]] = [rows[j], rows[i]];
+  await renumberSocial(rows);
+  refreshSocial();
+}
+
+export async function deleteSocialLink(form: FormData) {
+  await requireStaff('admin');
+  const id = z.string().uuid().parse(form.get('id'));
+  await staffJson(`social_links?id=eq.${id}`, { method: 'DELETE' });
+  refreshSocial();
+  redirect('/admin/social');
 }
