@@ -7,8 +7,7 @@ import { Picture } from '@/components/Picture';
 import { CtaBand, Faq, SectionHead, SpecTable } from '@/components/ui';
 import { IconBolt, IconShield, IconThermo, IconBattery, IconGauge } from '@/components/icons';
 import { lfpBattery, productFaq } from '@/content/products';
-import { JsonLd, breadcrumbLd } from '@/lib/seo';
-import { site } from '@/lib/site';
+import { JsonLd, breadcrumbLd, productLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'LFP Solar Battery 5, 10, 16 kWh',
@@ -79,16 +78,13 @@ export default function LfpPage() {
       <CtaBand title="Ready to store your sunshine?" text="Tell us about your home or project and we will recommend the right capacity, with a response within 24 hours." />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }, { name: 'Solar LFP battery', path: '/products/lfp-battery' }])} />
       <JsonLd
-        data={{
-          '@context': 'https://schema.org', '@type': 'Product', name: 'LORIX LFP Battery Energy Storage', brand: { '@type': 'Brand', name: 'LORIX Energy' },
-          description: metadata.description, image: `${site.url}/images/battery-room-1094.webp`, category: 'Home battery storage',
-          additionalProperty: [
-            { '@type': 'PropertyValue', name: 'Nominal voltage', value: '51.2 V' },
-            { '@type': 'PropertyValue', name: 'Capacity options', value: '5 kWh, 10 kWh, 16 kWh' },
-            { '@type': 'PropertyValue', name: 'Cycle life', value: '6000 cycles at 95% DOD' },
-            { '@type': 'PropertyValue', name: 'Warranty', value: '10 years' },
-          ],
-        }}
+        data={productLd(lfpBattery, {
+          name: 'LORIX Solar LFP Battery',
+          description: metadata.description as string,
+          image: '/images/battery-room-1094.webp',
+          category: 'Home battery energy storage',
+          extra: [{ name: 'Capacity options', value: '5 kWh (51.2V 100Ah), 10 kWh (51.2V 200Ah), 16 kWh (51.2V 314Ah)' }],
+        })}
       />
     </>
   );

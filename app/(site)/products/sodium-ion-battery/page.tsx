@@ -7,7 +7,8 @@ import { EnquiryForm } from '@/components/EnquiryForm';
 import { ChemistryCompare } from '@/components/products/ChemistryCompare';
 import { CtaBand, FeatureCard, SectionHead } from '@/components/ui';
 import { IconLeaf, IconShield, IconThermo } from '@/components/icons';
-import { JsonLd, breadcrumbLd } from '@/lib/seo';
+import { JsonLd, breadcrumbLd, productLd } from '@/lib/seo';
+import { sodiumIon } from '@/content/products';
 
 export const metadata: Metadata = {
   title: 'Sodium-ion Battery for Home Storage',
@@ -58,6 +59,15 @@ export default function SodiumPage() {
 
       <CtaBand title="Need storage today?" text="Our LFP batteries are available now in 5, 10 and 16 kWh. Talk to us about a system for your home or project." partner={false} />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }, { name: 'Sodium-ion batteries', path: '/products/sodium-ion-battery' }])} />
+      <JsonLd
+        data={productLd(sodiumIon, {
+          name: 'LORIX Sodium-ion Battery',
+          description: 'Upcoming LORIX sodium-ion home battery range (not yet on sale). Register interest to receive specifications, pricing and availability when confirmed.',
+          image: '/renders/sodium-1200.webp',
+          category: 'Home battery energy storage',
+          extra: [{ name: 'Availability', value: 'Coming soon: register interest' }],
+        })}
+      />
     </>
   );
 }

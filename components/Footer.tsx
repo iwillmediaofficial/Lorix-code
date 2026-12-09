@@ -36,6 +36,7 @@ export function Footer() {
             <li><Link className="inline-block py-1.5 hover:text-white" href="/about">About us</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/technology">Technology</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/blog">Blog</Link></li>
+            <li><Link className="inline-block py-1.5 hover:text-white" href="/faq">FAQ</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/contact?type=partner">Become a partner</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/contact">Contact</Link></li>
           </ul>
