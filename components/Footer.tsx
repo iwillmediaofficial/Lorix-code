@@ -3,6 +3,8 @@ import { site, whatsappLink, addresses } from '@/lib/site';
 import { products } from '@/content/products';
 import { IconLock, IconMail, IconPhone, IconPin, IconWhatsApp } from './icons';
 import { SocialLinks } from './SocialLinks';
+import { CookieSettingsButton } from './analytics/ConsentBanner';
+import { GTM_ID } from '@/lib/analytics';
 import type { SocialLink } from '@/lib/social-platforms';
 
 export function Footer({ social = [] }: { social?: SocialLink[] }) {
@@ -77,6 +79,7 @@ export function Footer({ social = [] }: { social?: SocialLink[] }) {
           <div className="flex gap-6">
             <Link href="/privacy-policy" className="inline-block py-2 hover:text-white">Privacy policy</Link>
             <Link href="/terms" className="inline-block py-2 hover:text-white">Terms</Link>
+            {GTM_ID && <CookieSettingsButton className="inline-block py-2 hover:text-white" />}
           </div>
         </div>
       </div>
