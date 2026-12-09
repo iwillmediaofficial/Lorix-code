@@ -3,8 +3,11 @@ import { Footer } from '@/components/Footer';
 import { Motion } from '@/components/Motion';
 import { WhatsAppButton } from '@/components/WhatsAppButton';
 import { JsonLd, organizationLd } from '@/lib/seo';
+import { getSocialLinks } from '@/lib/social';
+import { sameAsUrls } from '@/lib/social-platforms';
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const social = await getSocialLinks();
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-white focus:px-5 focus:py-3 focus:font-bold">
@@ -12,10 +15,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </a>
       <Header />
       <main id="main">{children}</main>
-      <Footer />
+      <Footer social={social} />
       <WhatsAppButton />
       <Motion />
-      <JsonLd data={organizationLd()} />
+      <JsonLd data={organizationLd(sameAsUrls(social))} />
     </>
   );
 }
