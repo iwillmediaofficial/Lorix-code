@@ -5,8 +5,11 @@ import { PageHero } from '@/components/ui';
 import { IconClock, IconMail, IconPhone, IconPin, IconWhatsApp } from '@/components/icons';
 import { addresses, site, whatsappLink } from '@/lib/site';
 import { getLocations } from '@/lib/locations';
+import { getSocialLinks } from '@/lib/social';
+import { SocialLinks } from '@/components/SocialLinks';
 import { LocationsExplorer } from '@/components/locations/LocationsExplorer';
 import { SectionHead } from '@/components/ui';
+import { JsonLd, breadcrumbLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Contact LORIX Energy | Enquiries & Partnerships',
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const locations = await getLocations();
+  const [locations, social] = await Promise.all([getLocations(), getSocialLinks()]);
   return (
     <>
       <PageHero eyebrow="Get in touch" title="Let's Connect. Let's Power the Future." intro="Whether you are a homeowner exploring energy storage, a solar installer looking for reliable products, or a distributor interested in growing with LORIX Energy, we would love to hear from you." />
@@ -47,6 +50,13 @@ export default async function ContactPage() {
                 ))}
               </address>
             </div>
+            {social.length > 0 && (
+              <div className="card p-6">
+                <h2 className="font-bold">Follow LORIX Energy</h2>
+                <p className="mt-1 text-sm text-slate-500">Product launches, installs and energy tips.</p>
+                <SocialLinks links={social} tone="light" className="mt-4" />
+              </div>
+            )}
             <div className="on-dark flex items-center gap-4 rounded-2xl bg-navy-900 p-6 text-white">
               <IconClock className="h-8 w-8 shrink-0 text-green-400" />
               <p><strong>Our commitment:</strong> a response to every service request within 24 hours.</p>
@@ -77,6 +87,7 @@ export default async function ContactPage() {
           </div>
         </div>
       </section>
+      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])} />
     </>
   );
 }

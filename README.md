@@ -87,7 +87,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 
 The `NEXT_PUBLIC_*` values are baked in at build time, so put them in `.env.production` or in your CI environment before `pnpm cf:deploy`.
 
-- **Custom domains:** attach `lorixenergy.com` and `www.lorixenergy.com` to the Worker, and `media.lorixenergy.com` to the `lorix-media` bucket.
+- **Custom domains:** attach `lorixenergy.com` and `www.lorixenergy.com` to the Worker, and `media.lorixenergy.com` to the `lorix-media` bucket. `lorixenergy.com` is the canonical address: the Worker (`custom-worker.ts`) sends `www` there with a 301 and marks the `workers.dev` address `noindex`.
 - **Cron:** `wrangler.jsonc` runs the keep-alive daily at 00:30 UTC so the free Supabase project does not pause.
 - **Size:** the Worker is about 1.3 MiB gzipped, under the 3 MiB free-plan limit.
 

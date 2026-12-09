@@ -35,6 +35,7 @@ export const nav = [
   { href: '/products', label: 'Products' },
   { href: '/technology', label: 'Technology' },
   { href: '/blog', label: 'Blog' },
+  { href: '/faq', label: 'FAQ' },
 ] as const;
 
 export function whatsappLink(message: string) {

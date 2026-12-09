@@ -10,6 +10,8 @@ export function AdminNav({ isAdmin, newLeads }: { isAdmin: boolean; newLeads: nu
     ...(isAdmin ? [{ href: '/admin/leads', label: 'Leads', badge: newLeads }] : []),
     { href: '/admin/posts', label: 'Blog' },
     { href: '/admin/locations', label: 'Locations' },
+    { href: '/admin/faqs', label: 'FAQs' },
+    { href: '/admin/social', label: 'Social links' },
   ];
   return (
     <nav aria-label="Admin" className="order-last -mx-1 flex w-full gap-1 overflow-x-auto lg:order-none lg:mx-0 lg:w-auto lg:flex-col">

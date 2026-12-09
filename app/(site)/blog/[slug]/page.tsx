@@ -5,7 +5,7 @@ import { CtaBand } from '@/components/ui';
 import { Chevron } from '@/components/icons';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
 import { getPost, getPosts, renderMarkdown, headingsOf, formatDate } from '@/lib/blog';
-import { JsonLd, breadcrumbLd } from '@/lib/seo';
+import { JsonLd, blogPostingLd, breadcrumbLd } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 export const dynamicParams = true;
@@ -87,7 +87,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       )}
       <CtaBand />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: post.title, path: `/blog/${post.slug}` }])} />
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.excerpt, datePublished: post.published_at, dateModified: post.updated_at, author: { '@type': 'Organization', name: post.author_name }, publisher: { '@id': `${site.url}/#org` }, mainEntityOfPage: `${site.url}/blog/${post.slug}`, image: post.cover_url ?? `${site.url}/og.jpg` }} />
+      <JsonLd data={blogPostingLd(post)} />
     </>
   );
 }

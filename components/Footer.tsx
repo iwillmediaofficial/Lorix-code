@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { site, whatsappLink, addresses } from '@/lib/site';
 import { products } from '@/content/products';
 import { IconLock, IconMail, IconPhone, IconPin, IconWhatsApp } from './icons';
+import { SocialLinks } from './SocialLinks';
+import type { SocialLink } from '@/lib/social-platforms';
 
-export function Footer() {
+export function Footer({ social = [] }: { social?: SocialLink[] }) {
   return (
     <footer className="on-dark relative overflow-hidden bg-navy-950 text-white/80">
       <div className="pattern-x absolute inset-0 opacity-60" aria-hidden="true" />
@@ -18,6 +20,12 @@ export function Footer() {
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white">
             <IconLock className="h-4 w-4 text-green-400" /> Monitoring data stored in India
           </p>
+          {social.length > 0 && (
+            <div className="mt-8">
+              <h2 className="eyebrow mb-3 text-peri-200">Follow us</h2>
+              <SocialLinks links={social} />
+            </div>
+          )}
         </div>
 
         <div>
@@ -36,6 +44,7 @@ export function Footer() {
             <li><Link className="inline-block py-1.5 hover:text-white" href="/about">About us</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/technology">Technology</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/blog">Blog</Link></li>
+            <li><Link className="inline-block py-1.5 hover:text-white" href="/faq">FAQ</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/contact?type=partner">Become a partner</Link></li>
             <li><Link className="inline-block py-1.5 hover:text-white" href="/contact">Contact</Link></li>
           </ul>
